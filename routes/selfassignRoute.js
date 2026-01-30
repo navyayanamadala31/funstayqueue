@@ -36,7 +36,8 @@ router.post("/assign-manager", (req, res) => {
     UPDATE addleads 
     SET managerassign = ?, 
         assignedSalesId = NULL, 
-        assignedSalesName = NULL 
+        assignedSalesName = NULL ,
+        adminAssign = NULL
     WHERE leadid = ?`;
   db.query(query, [userId, leadid], (error, results) => {
     if (error) {
@@ -88,7 +89,8 @@ router.post("/assign-manager", (req, res) => {
           assignedSalesId = NULL, 
           assignedSalesName = NULL, 
           managerid = NULL, 
-          assign_to_manager = NULL 
+          assign_to_manager = NULL ,
+          	managerAssign = NULL
       WHERE leadid = ?`;
   
     db.query(query, ["admin", leadid], (error, results) => {

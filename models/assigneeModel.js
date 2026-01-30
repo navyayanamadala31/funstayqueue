@@ -76,7 +76,7 @@ const updateAssigneeModel = (
   // Update the lead record with the new assignee and manager.
   // (Ensure that your WHERE clause matches the correct column in the addleads table. 
   // If your primary key is named 'id', adjust accordingly.)
-  const updateLeadQuery = 'UPDATE addleads SET assign_to_manager = ?, managerid = ? WHERE leadid = ?';
+  const updateLeadQuery = 'UPDATE addleads SET assign_to_manager = ?, managerid = ?,managerAssign = null ,adminAssign = null,assignedSalesId = null,	assignedSalesName = null WHERE leadid = ?';
   db.query(updateLeadQuery, [assignee, managerid, leadid,status], (err, updateResult) => {
     if (err) {
       return callback(err);

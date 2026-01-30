@@ -25,6 +25,192 @@ router.get("/fetch-data", (req, res) => {
     });
 });
 
+router.get("/fetch-data-notadmin", (req, res) => {
+  const query = `
+    SELECT a.*, 
+      t.destination AS travel_destination,
+      t.quotation_id,
+      t.created_at AS travel_created_at,
+      t.origincity AS travel_origincity,
+      t.start_date,
+      t.end_date,
+      t.duration,
+      t.adults_count,
+      t.children_count,
+      t.child_ages,
+      t.approx_budget,
+      t.description AS travel_description,
+      t.email_sent
+    FROM addleads a
+    LEFT JOIN travel_opportunity t ON a.leadid = t.leadid
+    WHERE 
+      a.archive IS NULL
+      AND (a.adminAssign <> 'admin' OR a.adminAssign IS NULL OR a.adminAssign = '')
+      AND a.status = 'opportunity'
+    ORDER BY t.leadid DESC;
+  `;
+
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error("Error fetching data: ", err);
+      return res.status(500).json({ error: "Database query failed" });
+    }
+    res.json(results);
+  });
+});
+
+
+router.get("/fetch-data-admin", (req, res) => {
+  const query = `
+    SELECT a.*, 
+      t.destination AS travel_destination,
+      t.quotation_id,
+      t.created_at AS travel_created_at,
+      t.origincity AS travel_origincity,
+      t.start_date,
+      t.end_date,
+      t.duration,
+      t.adults_count,
+      t.children_count,
+      t.child_ages,
+      t.approx_budget,
+      t.description AS travel_description,
+      t.email_sent
+    FROM addleads a
+    LEFT JOIN travel_opportunity t ON a.leadid = t.leadid
+    WHERE 
+      a.archive IS NULL
+      AND a.adminAssign = 'admin'
+      AND a.status = 'opportunity'
+    ORDER BY t.leadid DESC;
+  `;
+
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error("Error fetching data: ", err);
+      return res.status(500).json({ error: "Database query failed" });
+    }
+    res.json(results);
+  });
+});
+
+router.get("/fetch-data-notmanager", (req, res) => {
+  const userId = req.query.userId;
+
+const query = `
+  SELECT 
+    a.*, 
+    t.destination AS travel_destination,
+    t.quotation_id, 
+    t.created_at AS travel_created_at, 
+    t.origincity AS travel_origincity, 
+    t.start_date, 
+    t.end_date, 
+    t.duration, 
+    t.adults_count, 
+    t.children_count, 
+    t.child_ages, 
+    t.approx_budget, 
+    t.description AS travel_description,
+    t.email_sent
+  FROM addleads a
+  LEFT JOIN travel_opportunity t 
+    ON a.leadid = t.leadid
+  WHERE 
+    a.archive IS NULL
+    AND a.managerid = ?
+    AND a.status = 'opportunity'
+  ORDER BY t.leadid DESC
+`;
+
+
+  db.query(query, [userId, userId], (err, results) => {
+    if (err) {
+      console.error("Error fetching data:", err);
+      return res.status(500).json({ error: "Database query failed" });
+    }
+    res.json(results);
+  });
+});
+
+
+router.get("/fetch-data-yesmanager", (req, res) => {
+  const userId = req.query.userId;
+
+  const query = `
+    SELECT a.*,
+      t.destination AS travel_destination,
+      t.quotation_id,
+      t.created_at AS travel_created_at,
+      t.origincity AS travel_origincity,
+      t.start_date,
+      t.end_date,
+      t.duration,
+      t.adults_count,
+      t.children_count,
+      t.child_ages,
+      t.approx_budget,
+      t.description AS travel_description,
+      t.email_sent
+    FROM addleads a
+    LEFT JOIN travel_opportunity t ON a.leadid = t.leadid
+    WHERE 
+      a.archive IS NULL
+      AND a.status = 'opportunity'
+      AND a.managerid = ?
+      AND a.managerAssign = ?
+    ORDER BY t.leadid DESC;
+  `;
+
+  db.query(query, [userId, userId], (err, results) => {
+    if (err) {
+      console.error("Error fetching data:", err);
+      return res.status(500).json({ error: "Database query failed" });
+    }
+    res.json(results);
+  });
+});
+
+router.get("/fetch-data-salesman", (req, res) => {
+  const userId = req.query.userId;
+
+  const query = `
+    SELECT a.*,
+      t.destination AS travel_destination,
+      t.quotation_id,
+      t.created_at AS travel_created_at,
+      t.origincity AS travel_origincity,
+      t.start_date,
+      t.end_date,
+      t.duration,
+      t.adults_count,
+      t.children_count,
+      t.child_ages,
+      t.approx_budget,
+      t.description AS travel_description,
+      t.email_sent
+    FROM addleads a
+    LEFT JOIN travel_opportunity t ON a.leadid = t.leadid
+    WHERE 
+      a.archive IS NULL
+      AND a.status = 'opportunity'
+      AND a.assignedSalesId = ?
+    ORDER BY t.leadid DESC;
+  `;
+
+  db.query(query, [userId], (err, results) => {
+    if (err) {
+      console.error("Error fetching data: ", err);
+      return res.status(500).json({ error: "Database query failed" });
+    }
+    res.json(results);
+  });
+});
+
+
+
+
+
 
 router.get("/most-fetch-data", (req, res) => {
     const query = `

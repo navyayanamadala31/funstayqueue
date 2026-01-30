@@ -8,12 +8,12 @@ const mysql = require('mysql2');
 //   database: 'funstay_db', // Your database name
 // });
 
-const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: '', // Replace with your DB password
-  database: 'funstay_db', // Replace with your DB name
-});
+// const db = mysql.createConnection({
+//   host: 'localhost',
+//   user: 'root',
+//   password: '', // Replace with your DB password
+//   database: 'funstay_db', // Replace with your DB name
+// });
 
 // const db = mysql.createConnection({
 //   host: 'localhost',
@@ -22,12 +22,13 @@ const db = mysql.createConnection({
 //   database: 'funstaydb', // Replace with your DB name
 // });
 
-// const db = mysql.createConnection({
-//   host: 'localhost',
-//   user: 'root',
-//   password: '', // Replace with your DB password
-//   database: 'funstay_db_02-06-2025',
-// });
+const db = mysql.createConnection({
+  host: 'localhost',
+  user: 'root',
+  password: '', // Replace with your DB password
+  // database: 'funstay_db_02-06-2025',
+   database: 'funstay_db_20-01',
+});
 
 db.promise()
   .connect()

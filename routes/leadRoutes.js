@@ -50,5 +50,74 @@ router.put('/travel-opportunity/:id', (req, res) => {
     });
   });
 
+  router.get('/addleads/statuslead', (req, res) => {
+  const query = `
+    SELECT * FROM addleads 
+    WHERE status = ?
+    ORDER BY created_at DESC
+  `;
+
+  db.query(query, ['lead'], (err, result) => {
+    if (err) {
+      console.error('DB Fetch Error:', err);
+      return res.status(500).json({ message: 'Database error', error: err });
+    }
+
+    res.json({
+      message: 'Fetched successfully',
+      count: result.length,
+      data: result
+    });
+  });
+});
+
+router.get('/addleads/statuslead/notadmin', (req, res) => {
+  const query = `
+    SELECT *
+    FROM addleads
+    WHERE status = ?
+      AND (adminAssign IS NULL OR LOWER(adminAssign) != 'admin')
+    ORDER BY created_at DESC
+  `;
+
+  db.query(query, ['lead'], (err, result) => {
+    if (err) {
+      console.error('DB Fetch Error:', err);
+      return res.status(500).json({ message: 'Database error', error: err });
+    }
+
+    res.json({
+      message: 'Fetched successfully',
+      count: result.length,
+      data: result
+    });
+  });
+});
+
+router.get('/addleads/statuslead/yesadmin', (req, res) => {
+  const query = `
+    SELECT *
+    FROM addleads
+    WHERE status = ?
+      AND (adminAssign IS NULL OR LOWER(adminAssign) = 'admin')
+    ORDER BY created_at DESC
+  `;
+
+  db.query(query, ['lead'], (err, result) => {
+    if (err) {
+      console.error('DB Fetch Error:', err);
+      return res.status(500).json({ message: 'Database error', error: err });
+    }
+
+    res.json({
+      message: 'Fetched successfully',
+      count: result.length,
+      data: result
+    });
+  });
+});
+
+
+
 
 module.exports = router;

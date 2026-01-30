@@ -98,7 +98,7 @@ const updateEmployeeModel = (leadid, employeeName, employeeId, managerId, userId
   // }
 
   // Update the addleads record with the new assignee information.
-  const updateLeadQuery = 'UPDATE addleads SET assignedSalesName = ?, assignedSalesId = ? WHERE leadid = ?';
+  const updateLeadQuery = 'UPDATE addleads SET assignedSalesName = ?, assignedSalesId = ?,adminAssign = null,managerAssign = null WHERE leadid = ?';
   db.query(updateLeadQuery, [employeeName, employeeId, leadid], (err, updateResult) => {
     if (err) {
       return callback(err);
@@ -147,7 +147,7 @@ const adminupdateEmployeeModel = (leadid, employeeName, employeeId, managerId, u
   // }
 
   // Update the addleads record with the new assignee information.
-  const updateLeadQuery = 'UPDATE addleads SET assignedSalesName = ?, assignedSalesId = ? WHERE leadid = ?';
+  const updateLeadQuery = 'UPDATE addleads SET assignedSalesName = ?, assignedSalesId = ?,managerAssign = null,adminAssign = null  WHERE leadid = ?';
   db.query(updateLeadQuery, [employeeName, employeeId, leadid], (err, updateResult) => {
     if (err) {
       return callback(err);
