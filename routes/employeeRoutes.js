@@ -13,6 +13,7 @@ router.get('/managers',  employeeController.getManagers);
 
 router.get('/employees', employeeController.getEmployees);
 
+
 // Route to get all employees and their count under managers
 router.get('/employees/managers', employeeController.getAllEmployeesWithManagers);
 

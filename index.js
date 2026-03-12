@@ -1,18 +1,19 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const cors = require('cors');
-// Import all cron job scripts
-// require("./adminRep");
-// require("./managerRep");
-// require("./salesRep");
+const path = require("path");
+const fs = require("fs");
+const https = require("https");
+
+// Import all routes
 const authRoutes = require('./routes/authRoutes');
 const employeeRoutes = require('./routes/employeeRoutes');
 const leadRoutes = require('./routes/leadRoutes');
 const opportunityRoutes = require('./routes/opportunityRoutes');
 const commentRoutes = require('./routes/commentRoutes');
 const editleadoppRoute = require("./routes/editleadoppRoute");
-const assigneeRoute = require("./routes/assigneeRoute")
-const travelOpportunityRoute = require("./routes/travelOpportunityRoutes")
+const assigneeRoute = require("./routes/assigneeRoute");
+const travelOpportunityRoute = require("./routes/travelOpportunityRoutes");
 const myteamRoutes = require('./routes/myteamRoutes');
 const createcustomeRoute = require('./routes/createcustomeRoute');
 const updatecustomerroute = require('./routes/updatecustomerroute');
@@ -29,7 +30,6 @@ const leadandtraveldataRoute = require('./routes/leadandtraveldataRoute');
 const destinationRoute = require('./routes/destinationRoute');
 const selfassignRoute = require('./routes/selfassignRoute');
 const archieveRoute = require('./routes/archieveRoute');
-const path = require("path");
 const themeRoute = require("./routes/themeRoute");
 const quotationRoutes = require("./routes/quotationRoutes");
 const tagRoutes = require('./routes/tagRoutes');
@@ -41,24 +41,40 @@ const paymentsRoute = require('./routes/paymentsRoute');
 const reportRoute = require('./routes/ReportRoute');
 const supplierlistRoute = require('./routes/supplierlistRoute');
 const leadpotentialRoute = require('./routes/leadpotentialRoute');
-
 const newRoutes = require('./routes/newsupplierroute');
 
-const app = express();
-const PORT = 5000;
+// ✅ Bull Dashboard
+const queueDashboard = require("./queues/queueDashboard");
 
+const app = express();
+const PORT = process.env.PORT || 5000;
+// SSL Certificate
+const options = {
+  key: fs.readFileSync("/etc/letsencrypt/live/crm.funstay.in/privkey.pem"),
+  cert: fs.readFileSync("/etc/letsencrypt/live/crm.funstay.in/fullchain.pem")
+};
+
+/* ======================================================
+   🔥 START WORKERS (Queue Processing)
+====================================================== */
+require("./workers/leadWorker");
+// require("./workers/managerWorker");
+/* ====================================================== */
 
 app.use(bodyParser.json());
 app.use(cors());
 
+// Static folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-// app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use('/uploads', express.static('routes/uploads'));
+
+// Routes
 app.use('/', authRoutes);
 app.use('/', employeeRoutes);
 app.use('/api', leadRoutes);
 app.use('/api', opportunityRoutes);
 app.use('/', commentRoutes);
-app.use("/api", editleadoppRoute);
+app.use('/api', editleadoppRoute);
 app.use('/', assigneeRoute);
 app.use('/', travelOpportunityRoute);
 app.use('/', myteamRoutes);
@@ -76,14 +92,11 @@ app.use('/', getandgetbyidemployeeRoute);
 
 app.use('/api', leadandtraveldataRoute);
 app.use('/api', destinationRoute);
-app.use("/api", themeRoute);
+app.use('/api', themeRoute);
 app.use('/api', selfassignRoute);
 app.use('/api', archieveRoute);
-app.use("/uploads", express.static("uploads"));
-app.use('/uploads', express.static('routes/uploads'));
- 
-app.use("/api/quotations", quotationRoutes);
 
+app.use('/api/quotations', quotationRoutes);
 app.use('/api', tagRoutes);
 app.use('/api', tagUpdateRoutes);
 app.use('/api', filterTagRoute);
@@ -92,12 +105,18 @@ app.use('/api', supplierRoute);
 app.use('/api', paymentsRoute);
 app.use('/', reportRoute);
 app.use('/api', supplierlistRoute);
-
-
-
 app.use('/api', newRoutes);
 app.use('/api', leadpotentialRoute);
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+// ✅ Bull Dashboard Route
+app.use('/admin/queues', queueDashboard);
+
+// // Start server
+// app.listen(PORT, () => {
+//   console.log(`🚀 Server running on port ${PORT}`);
+//   console.log(`📊 Bull Dashboard: http://localhost:${PORT}/admin/queues`);
+// });
+// Run HTTPS on port 5000
+https.createServer(options, app).listen(3000, () => {
+  console.log("✅ HTTPS Server running on https://crm.funstay.in:3000");
 });

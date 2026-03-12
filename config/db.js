@@ -21,14 +21,19 @@ const mysql = require('mysql2');
 //   password: '', // Replace with your DB password
 //   database: 'funstaydb', // Replace with your DB name
 // });
-
 const db = mysql.createConnection({
   host: 'localhost',
   user: 'root',
-  password: '', // Replace with your DB password
-  // database: 'funstay_db_02-06-2025',
-   database: 'funstay_db_20-01',
+   password: 'Root@1234',
+  database: 'funstay3_db',
 });
+// const db = mysql.createConnection({
+//   host: 'localhost',
+//   user: 'root',
+//   password: '', // Replace with your DB password
+//   // database: 'funstay_db_02-06-2025',
+//    database: 'funstay_db',
+// });
 
 db.promise()
   .connect()
